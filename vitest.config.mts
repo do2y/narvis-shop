@@ -20,8 +20,11 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    // localStorage·sessionStorage·window 이벤트를 쓰는 모듈이 대상이라 DOM 환경이 필요하다
-    environment: "jsdom",
+    // 기본은 node. DOM(저장소·window 이벤트·렌더)이 필요한 파일만 첫 줄에
+    // `// @vitest-environment jsdom`을 단다. 전부 jsdom이던 시절에는 파일마다
+    // 환경 준비에 약 5초가 들었고, Windows에서 기본 병렬(코어 수만큼 워커)로 돌리면
+    // 워커 초기화가 경합해 40개 파일이 전부 시작도 못 하고 실패했다(2026-12-14 확인).
+    environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
     // 테스트 간 mock 이 새는 것을 막는다
     restoreMocks: true,
