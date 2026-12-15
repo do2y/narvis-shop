@@ -1,6 +1,17 @@
 import type { NextRequest } from "next/server";
 
-import { resolveMock } from "@/mocks/handlers";
+import { parseCookies } from "@/mocks/demoState";
+import { notSupported, resolveMock } from "@/mocks/handlers";
+
+/** 목 모드 전용 — JSON 이 아니거나 비어 있으면 undefined(로그인처럼 body 로 분기하는 경로만 쓴다) */
+async function readJsonBody(req: NextRequest): Promise<unknown> {
+  if (req.method === "GET" || req.method === "HEAD") return undefined;
+  try {
+    return await req.json();
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * /api/* 백엔드 프록시 — **로컬 개발 전용 경로**.
@@ -94,13 +105,22 @@ async function handler(req: NextRequest): Promise<Response> {
   // /api/... 경로를 그대로 백엔드에 넘긴다(쿼리스트링 포함).
   const url = new URL(req.url);
 
-  // 목이 처리하는 경로면 백엔드로 가지 않는다.
-  // 처리하지 않는 경로는 null 이라 아래 실제 프록시로 그대로 떨어진다.
+  // 목 모드에서는 백엔드로 한 건도 보내지 않는다. 목이 모르는 경로는 501 로 끝낸다 —
+  // 넘겨 봐야 내려간 서버에 매달리다 실패할 뿐이고, 실서버가 살아 있다면 데모 방문자의
+  // 요청이 그쪽에 닿는 게 더 문제다.
   if (useMock) {
-    const mocked = resolveMock(req.method, url.pathname, url.searchParams, url.origin);
-    if (mocked) {
-      return Response.json(mocked.body, { status: mocked.status });
-    }
+    const mocked = resolveMock({
+      method: req.method,
+      pathname: url.pathname,
+      search: url.searchParams,
+      origin: url.origin,
+      cookies: parseCookies(req.headers.get("cookie")),
+      body: await readJsonBody(req),
+      secure: url.protocol === "https:",
+    }) ?? notSupported(req.method, url.pathname);
+    const headers = new Headers();
+    for (const cookie of mocked.setCookies ?? []) headers.append("set-cookie", cookie);
+    return Response.json(mocked.body, { status: mocked.status, headers });
   }
 
   const upstreamUrl = `${TARGET}${url.pathname}${url.search}`;

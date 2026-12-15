@@ -69,7 +69,7 @@ const CANVAS = ["#F2F0ED", "#EDEAE6", "#F4F2EF", "#EAE7E2"];
  * 외부 URL 을 넣으면 오프라인에서 또 깨진다. ProductImage 의 실패 대체 화면이 뜨면
  * 캡처용으로 쓸 수 없다.
  */
-function productImage(shape: string, tone = 0): string {
+export function productImage(shape: string, tone = 0): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
 <rect width="600" height="600" fill="${CANVAS[tone % CANVAS.length]}"/>
 ${SILHOUETTES[shape] ?? ""}

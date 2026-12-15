@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
 
 /**
  * 유닛 테스트 설정 (Next 공식 가이드: docs/01-app/02-guides/testing/vitest.md).
@@ -18,6 +19,13 @@ export default defineConfig({
   resolve: {
     // tsconfig 의 @/* 별칭을 그대로 쓴다(Vite 내장 — 별도 플러그인 불필요)
     tsconfigPaths: true,
+    // server-only 는 react-server 조건에서만 빈 모듈로 풀리고 그 밖에서는 import 즉시 throw 한다.
+    // 테스트 실행기는 그 조건을 쓰지 않으므로 Next 서버와 같은 빈 모듈로 연결한다 —
+    // 목 핸들러(mocks/) 같은 서버 전용 모듈을 단위 테스트하기 위해서다. 실제 빌드의
+    // 클라이언트 번들 차단은 Next 가 따로 하므로 이 설정과 무관하게 유지된다.
+    alias: {
+      "server-only": fileURLToPath(new URL("./node_modules/server-only/empty.js", import.meta.url)),
+    },
   },
   test: {
     // 기본은 node. DOM(저장소·window 이벤트·렌더)이 필요한 파일만 첫 줄에

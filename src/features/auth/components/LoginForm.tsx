@@ -5,14 +5,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { DEMO_ACCOUNTS } from "../demoAccounts";
 import { loginSchema, type LoginValues } from "../schema";
 import { useLogin } from "../useAuthForm";
 
 interface LoginFormProps {
   onSwitchToSignup: () => void;
+  /** 데모 배포에서만 true — 체험 계정 버튼을 보인다 */
+  demo?: boolean;
 }
 
-export function LoginForm({ onSwitchToSignup }: LoginFormProps) {
+export function LoginForm({ onSwitchToSignup, demo = false }: LoginFormProps) {
   const {
     register,
     handleSubmit,
@@ -79,6 +82,30 @@ export function LoginForm({ onSwitchToSignup }: LoginFormProps) {
             ? `${retryAfterSeconds}초 후 다시 시도`
             : "이메일로 로그인"}
       </Button>
+
+      {demo && (
+        // 체험 계정도 위 폼과 같은 useLogin 을 탄다 — 응답 처리(authStore·수집·대화 승계·
+        // 역할별 이동)를 데모용으로 따로 두지 않아야 실제 로그인 흐름이 그대로 검증된다.
+        <section aria-labelledby="demo-login-title" className="flex flex-col gap-3">
+          <p id="demo-login-title" className="text-center text-sm text-muted-foreground">
+            데모 체험 계정으로 둘러보기
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {DEMO_ACCOUNTS.map((account) => (
+              <Button
+                key={account.role}
+                type="button"
+                variant="outline"
+                disabled={isPending || rateLimited}
+                onClick={() => mutate({ email: account.email, password: account.password })}
+                className="h-11 rounded-full"
+              >
+                {account.label}
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <p className="text-center text-sm text-muted-foreground">
         아직 계정이 없으신가요?{" "}
