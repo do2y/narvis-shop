@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 
-import { resolveMock } from "@/mocks/handlers";
+import { notSupported, resolveMock } from "@/mocks/handlers";
 
 // 봉투 타입을 client.ts에서 가져오지 않고 여기에 다시 적는다.
 // client.ts는 클라이언트 전용 모듈(axios 인스턴스·authStore·window 참조)이라
@@ -130,25 +130,25 @@ export async function serverGet<T>(
 ): Promise<T> {
   const { revalidate } = options;
 
-  // 목이 처리하는 경로면 백엔드로 나가지 않는다.
+  // 목 모드에서는 백엔드로 나가지 않는다 — 목이 모르는 경로도 501 로 끝낸다(프록시와 같은 규칙).
   // 봉투를 벗기는 아래 로직을 그대로 태우기 위해 body 만 만들어 흐름에 얹는다.
   if (USE_MOCK) {
     const [pathname, query = ""] = path.split("?");
-    const mocked = resolveMock("GET", pathname, new URLSearchParams(query));
-    if (mocked) {
-      if (process.env.NODE_ENV === "development") {
-        console.log(`[ssr ⊙ mock] ${mocked.status} GET ${path}`);
-      }
-      const envelope = mocked.body as ApiEnvelope<T>;
-      if (!envelope.success) {
-        throw new ServerFetchError(
-          envelope.error?.message ?? "요청을 처리하지 못했습니다.",
-          mocked.status,
-          envelope.error?.code,
-        );
-      }
-      return envelope.data as T;
+    const mocked =
+      resolveMock({ method: "GET", pathname, search: new URLSearchParams(query) }) ??
+      notSupported("GET", pathname);
+    if (process.env.NODE_ENV === "development") {
+      console.log(`[ssr ⊙ mock] ${mocked.status} GET ${path}`);
     }
+    const envelope = mocked.body as ApiEnvelope<T>;
+    if (!envelope.success) {
+      throw new ServerFetchError(
+        envelope.error?.message ?? "요청을 처리하지 못했습니다.",
+        mocked.status,
+        envelope.error?.code,
+      );
+    }
+    return envelope.data as T;
   }
 
   // 개발 전용 로그. SSR 조회는 브라우저 네트워크 탭에 안 잡히므로(서버가 부른다)

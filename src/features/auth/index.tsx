@@ -9,7 +9,12 @@ import { SignupForm } from "./components/SignupForm";
 
 type AuthTab = "login" | "signup";
 
-export default function AuthPage() {
+interface AuthPageProps {
+  /** 데모 배포(MOCK_API=1)에서만 true — 로그인 탭에 체험 계정 버튼을 보인다 */
+  demo?: boolean;
+}
+
+export default function AuthPage({ demo = false }: AuthPageProps) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -41,7 +46,7 @@ export default function AuthPage() {
             </TabsList>
 
             <TabsContent value="login" className="pt-8">
-              <LoginForm onSwitchToSignup={() => setTab("signup")} />
+              <LoginForm onSwitchToSignup={() => setTab("signup")} demo={demo} />
             </TabsContent>
 
             <TabsContent value="signup" className="pt-8">

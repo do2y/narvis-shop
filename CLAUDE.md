@@ -127,6 +127,8 @@ ALB → nginx(80) ─ /api/**, /internal/**, /.well-known/**, /actuator/** → s
   로컬에는 nginx가 없어 이 핸들러가 그 역할을 대신하고, dev에서 Set-Cookie의 `Secure`를 떼어
   로컬 http에서도 refresh가 되게 한다
 - 환경변수: `NEXT_PUBLIC_API_BASE_URL`(브라우저, 빌드 시점 주입·빈 값=상대경로) / `API_PROXY_TARGET`(로컬 프록시 대상)
+- `MOCK_API=1`(현재 Vercel 데모): **런타임 값**이다(`/login`은 `connection()`으로 요청 시점 렌더). 목이 모르는 요청은
+  백엔드로 넘기지 않고 501. 데모 상태는 httpOnly 쿠키(`src/mocks/demoState.ts`). 검증은 `npm run test:e2e:demo`
 - `/internal`은 nginx가 프록시 중 — AI 서버가 ALB 경유로 호출해서, 차단하면 상품 검색이 죽는다.
   내부망 직행으로 바꾸려면 보안그룹 작업이 선행되므로 임의로 막지 않는다
 

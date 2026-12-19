@@ -26,7 +26,7 @@ export interface MockFrame {
 export const MOCK_CHAT_LIST_ID = "mock-list-chat-0001";
 
 /** 한 글자씩이 아니라 어절 단위로 끊는다 — 실제 토큰 스트림의 리듬에 가깝다 */
-function tokens(text: string, delay = 45): MockFrame[] {
+export function tokens(text: string, delay = 45): MockFrame[] {
   return text.split(/(?<=\s)/).map((chunk) => ({
     delay,
     type: "token",
@@ -137,7 +137,7 @@ function zeroResultScript(): MockFrame[] {
  * 판매자 분석 — meta 로 레인을 먼저 알리고, report 는 done{panel:"replace"} 로 커밋된다.
  * report 를 done 앞에 두는 건 계약 그대로다(도착 즉시 반영하면 실패한 턴의 리포트가 남는다).
  */
-function sellerScript(): MockFrame[] {
+export function sellerScript(): MockFrame[] {
   return [
     { delay: 200, type: "meta", data: { lane: "analysis" } },
     { delay: 400, type: "progress", data: { text: "매출 데이터를 모으고 있어요" } },
