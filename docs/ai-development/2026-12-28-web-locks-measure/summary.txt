@@ -1,0 +1,7 @@
+condition | tabs | n | issue min/med/max | dist | sameId | sse ok rounds | errors | skew max | offsets(ms) range | zeroed
+locks | 2 | 20 | 1/1/1 | {"1":20} | 20 | 20 | 0 | 2 | 11-37 | 0 | tickets 0 | unhandled 0 | distinctIds/round [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+locks | 4 | 20 | 1/1/1 | {"1":20} | 20 | 20 | 0 | 4 | 25-74 | 0 | tickets 0 | unhandled 0 | distinctIds/round [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+nolock | 2 | 20 | 2/2/2 | {"2":20} | 0 | 20 | 0 | 24 | 30-206 | 1 | tickets 0 | unhandled 0 | distinctIds/round [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]
+nolock | 4 | 20 | 4/4/4 | {"4":20} | 0 | 20 | 0 | 18 | 25-249 | 1 | tickets 0 | unhandled 0 | distinctIds/round [4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4]
+fallback | 2 | 20 | 2/2/2 | {"2":20} | 0 | 20 | 0 | 2 | 312-332 | 0 | tickets 0 | unhandled 0 | distinctIds/round [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]
+fallback | 4 | 20 | 4/4/4 | {"4":20} | 0 | 20 | 0 | 9 | 303-343 | 0 | tickets 0 | unhandled 0 | distinctIds/round [4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4]

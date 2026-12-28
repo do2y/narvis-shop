@@ -103,6 +103,7 @@ docs/
 | [2026-10-31-chat-turn-test/](ai-development/2026-10-31-chat-turn-test/README.md) | T1 `useChat` 테스트를 AI로 쓰고 변이로 유효성 검증 · AI 테스트의 공허한 통과를 찾은 과정 · 재현된 결함의 단계별 수정 |
 | [2026-11-09-browser-e2e/](ai-development/2026-11-09-browser-e2e/README.md) | T2 실제 브라우저(Playwright) 검증 · 하네스 구조와 한계 · 시나리오별 재현 기록 · C3 결함 발견·수정 |
 | [2026-11-10-e2e-ci.md](ai-development/2026-11-10-e2e-ci.md) | T3 Playwright E2E 를 GitHub Actions 에서 실행 · 워크플로 구조와 검증 범위 |
+| [2026-12-28-web-locks-measure/](ai-development/2026-12-28-web-locks-measure/README.md) | 멀티탭 동시 첫 전송 시 Web Locks 의 세션 중복 발급 억제 측정(3조건 × 탭 2·4 × 20회) · 300ms 대기 경로 관찰 · 원자료 |
 
 ## archive/ — 보관
 
