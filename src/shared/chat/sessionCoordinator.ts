@@ -42,7 +42,14 @@ const keyFor = (channel: ChatChannel) => `jarvis:chat:session:${channel}`;
  */
 const TICKET_TTL_MS = 25_000;
 
-/** degrade 경로에서 다른 탭의 브로드캐스트를 기다리는 시간(이중 발급 회피) */
+/**
+ * degrade 경로(navigator.locks 미지원)에서 캐시를 다시 보기 전에 기다리는 시간.
+ *
+ * 이중 발급을 막지 못한다 — 모든 탭이 똑같이 기다리므로, 동시에 시작하면 기다리는 동안
+ * 누구도 발급을 끝내지 못해 다 같이 발급한다(2026-12-28 측정: 동시 시작 2탭 2건·4탭 4건, 잠금 없음과 동일).
+ * 효과가 있을 수 있는 건 먼저 시작한 탭의 발급이 캐시에 쓰인 뒤 재확인하는 **늦게 시작한 탭**뿐이며,
+ * 그 경우는 측정하지 않았다. → docs/ai-development/2026-12-28-web-locks-measure
+ */
 const ELECTION_WAIT_MS = 300;
 
 interface CachedSession {
@@ -156,14 +163,14 @@ export function subscribeOwnershipChange(channel: ChatChannel): () => void {
  * 발급 구간 상호배제. navigator.locks 가 있으면 그걸 쓰고,
  * 없으면 '짧게 대기 후 캐시 재확인'으로 저하한다(§5).
  *
- * degrade 경로에서 이중 발급이 나가면 BE 축출 → 404 가 재발하므로,
- * 대기 중 다른 탭의 브로드캐스트가 도착했는지 반드시 재확인한다.
+ * 저하 경로는 상호배제가 아니다 — 동시에 진입한 탭들은 각자 발급한다(ELECTION_WAIT_MS 참조).
+ * CH-1 이 멱등이라 다른 탭을 축출하지는 않고, 손해는 중복 호출이다.
  */
 async function withLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
   if (typeof navigator !== "undefined" && navigator.locks) {
     return navigator.locks.request(name, { mode: "exclusive" }, fn) as Promise<T>;
   }
-  // degrade: 리더가 먼저 발급해 브로드캐스트할 시간을 준다
+  // degrade: 대기 중 다른 탭이 발급을 끝냈으면 fn 안의 캐시 재확인이 그 결과를 쓴다
   await new Promise((r) => setTimeout(r, ELECTION_WAIT_MS));
   return fn();
 }
